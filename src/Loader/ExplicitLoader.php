@@ -2,50 +2,39 @@
 
 namespace Pmaxs\Config\Loader;
 
-/**
- * Class ExplicitLoader
- */
 abstract class ExplicitLoader extends FileLoader
 {
-    /**
-     * Reader
-     */
     const READER = null;
-
-    /**
-     * Config file extensions
-     */
     const RESOURCE_EXTENSIONS = null;
 
     /**
-     * {@inheritdoc}
+     * Reads config resource
      */
-    public function read($path)
+    public function read($path): array
     {
-        if (!\file_exists($path)) throw new \Exception('Config "' . $path . '" not found');
+        if (!file_exists($path)) {
+            throw new \Exception('Config "' . $path . '" not found');
+        }
 
-        $reader = $this->getReader();
-        if (!\is_callable($reader)) throw new \Exception('Config reader is not defined or is not callable');
-
-        $config = \call_user_func_array($reader, array($path));
-
-        return $config;
+        return call_user_func_array($this->getReader(), [$path]);
     }
 
     /**
-     * Returns config reader
-     * @return callable
+     * Returns callable to read config resource
      */
-    public function getReader()
+    public function getReader(): ?callable
     {
-        if (!static::READER) return null;
+        $reader = static::READER;
 
-        if (\strpos(static::READER, '::') === false) return static::READER;
+        if (is_array($reader)) {
+            if (!((new \ReflectionClass($reader[0]))->getMethod($reader[1])->isStatic())) {
+                $reader[0] = new $reader[0]();
+            }
+        }
 
-        $reader = \explode('::', static::READER, 2);
-
-        if (!((new \ReflectionClass($reader[0]))->getMethod($reader[1])->isStatic()))
-            $reader[0] = new $reader[0]();
+        if (!is_callable($reader)) {
+            throw new \Exception('Config reader is not callable');
+        }
 
         return $reader;
     }
@@ -53,13 +42,16 @@ abstract class ExplicitLoader extends FileLoader
     /**
      * {@inheritdoc}
      */
-    public function supports($resource, $type = null)
+    public function supports($resource, ?string $type = null)
     {
         return
-            \is_string($resource)
-            && \in_array(
-                \pathinfo($resource, \PATHINFO_EXTENSION),
-                \preg_split('~\\s,;~', static::RESOURCE_EXTENSIONS)
+            is_string($resource)
+            && (
+                is_null(static::RESOURCE_EXTENSIONS)
+                || in_array(
+                    pathinfo($resource, PATHINFO_EXTENSION),
+                    static::RESOURCE_EXTENSIONS
+                )
             );
     }
 }

@@ -2,26 +2,19 @@
 
 namespace Pmaxs\Config;
 
-/**
- * Class GConfig=
- */
+use Symfony\Component\PropertyAccess\PropertyAccess;
+use Symfony\Component\PropertyAccess\PropertyAccessor;
+
 class GConfig
 {
-    /**
-     * Data
-     * @var array
-     */
+    /** @var array */
     protected static $data;
 
-    /**
-     * Property accessor
-     * @var \Symfony\Component\PropertyAccess\PropertyAccessor
-     */
+    /** @var PropertyAccessor */
     protected static $accessor;
 
     /**
      * Return data
-     * @return mixed
      */
     public static function get($name)
     {
@@ -30,12 +23,10 @@ class GConfig
 
     /**
      * Inits GConfig with data data
-     * @param mixed $data
-     * @return array
      */
     public static function init($data)
     {
         self::$data = $data;
-        self::$accessor = \Symfony\Component\PropertyAccess\PropertyAccess::createPropertyAccessor();
+        self::$accessor = PropertyAccess::createPropertyAccessor();
     }
 }

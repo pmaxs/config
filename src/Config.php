@@ -2,94 +2,76 @@
 
 namespace Pmaxs\Config;
 
-/**
- * Class Config
- */
 class Config
 {
-    /**
-     * Data
-     * @var array
-     */
+    /** @var array */
     protected $data = array();
 
-    /**
-     * Resources
-     * @var array
-     */
+    /** @var array */
     protected $resources = array();
 
     /**
-     * Return data
-     * @return array
+     * Returns data
      */
-    public function getData()
+    public function getData(): array
     {
         return $this->data;
     }
 
     /**
-     * Set data
-     * @param array $data data
-     * @return $this
+     * Sets data
      */
-    public function setData(array $data)
+    public function setData(array $data): self
     {
-        return $this->data = $data;
+        $this->data = $data;
+        return $this;
+
     }
 
     /**
-     * Return data
-     * @param array $data data to add
-     * @param string $prefix prefix
-     * @return $this
+     * Adds data
      */
-    public function addData(array $data, $prefix = null)
+    public function addData(array $data, ?string $prefix = null): self
     {
-        if (isset($prefix) && \strlen($prefix)) $data = array($prefix => $data);
+        if (isset($prefix) && strlen($prefix)) {
+            $data = array($prefix => $data);
+        }
 
-        $this->data = \array_replace_recursive($this->data, $data);
+        $this->data = array_replace_recursive($this->data, $data);
 
         return $this;
     }
 
     /**
-     * Return resources
-     * @return array
+     * Returns resources
      */
-    public function getResources()
+    public function getResources(): array
     {
         return $this->resources;
     }
 
     /**
-     * Add resource
-     * @param string $resource
-     * @return $this
+     * Adds resource
      */
-    public function addResource($resource)
+    public function addResource(string $resource): self
     {
         $this->resources[] = $resource;
         return $this;
     }
 
     /**
-     * Add resource
-     * @param array $resources
-     * @return $this
+     * Adds resources
      */
-    public function addResources(array $resources)
+    public function addResources(array $resources): self
     {
-        $this->resources = \array_merge($this->resources, $resources);
+        $this->resources = array_merge($this->resources, $resources);
         return $this;
     }
 
     /**
-     * @param Config $config
-     * @param string $prefix prefix
-     * @return $this
+     * Merges config
      */
-    public function merge(Config $config, $prefix = null)
+    public function merge(Config $config, ?string $prefix = null): self
     {
         $this->addResources($config->getResources());
 

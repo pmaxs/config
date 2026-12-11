@@ -5,44 +5,35 @@ namespace Pmaxs\Config;
 use Symfony\Component\Config\FileLocatorInterface;
 use Symfony\Component\Config\FileLocator;
 use Symfony\Component\Config\Loader\DelegatingLoader;
+use Symfony\Component\Config\Loader\LoaderInterface;
 use Symfony\Component\Config\Loader\LoaderResolver;
 use Pmaxs\Config\Processor\ProcessorInterface;
 
-/**
- * Class Loader
- */
 class Loader extends DelegatingLoader
 {
-    /**
-     * @var array processors
-     */
+    /** @var array */
     protected $processors;
 
-    /**
-     * @var array vars
-     */
+    /** @var array */
     protected $vars = [];
 
     /**
-     * Constructor.
-     * @param mixed $paths paths to configs
-     * @param mixed $vars init vars
+     * Constructor
      */
     public function __construct($paths = null, array $vars = [])
     {
-        // resolver
-        $this->resolver = new LoaderResolver();
+        parent::__construct(new LoaderResolver());
 
         if (!empty($paths)) {
             $loaders = $this->getDefaultFileLoaders(new FileLocator((array)$paths));
 
-            foreach ($loaders as $loader) $this->resolver->addLoader($loader);
+            foreach ($loaders as $loader) {
+                $this->resolver->addLoader($loader);
+            }
         }
 
-        // processors
         $this->processors = $this->getDefaultProcessors();
 
-        // vars
         $this->addVars($vars);
     }
 
@@ -67,21 +58,18 @@ class Loader extends DelegatingLoader
     }
 
     /**
-     * Adds a loader.
-     * @param LoaderInterface $loader A LoaderInterface instance
-     * @return $this
+     * Adds a loader
      */
-    public function addLoader(LoaderInterface $loader)
+    public function addLoader(LoaderInterface $loader): self
     {
         $this->resolver->addLoader($loader);
         return $this;
     }
 
     /**
-     * Clears loaders.
-     * @return $this
+     * Clears loaders
      */
-    public function clearLoaders()
+    public function clearLoaders(): self
     {
         $this->resolver = new LoaderResolver();
         return $this;
@@ -89,94 +77,87 @@ class Loader extends DelegatingLoader
 
     /**
      * Returns the registered loaders.
-     * @return LoaderInterface[] An array of LoaderInterface instances
+     * @return LoaderInterface[]
      */
-    public function getLoaders()
+    public function getLoaders(): array
     {
         return $this->resolver->getLoaders();
     }
 
     /**
-     * Returns default loaders.
-     * @return array
+     * Returns default loaders
+     * @return LoaderInterface[]
      */
-    public function getDefaultFileLoaders(FileLocatorInterface $locator)
+    public function getDefaultFileLoaders(FileLocatorInterface $locator): array
     {
-        return array(
+        return [
             new \Pmaxs\Config\Loader\YamlLoader($locator),
             new \Pmaxs\Config\Loader\IniLoader($locator),
             new \Pmaxs\Config\Loader\XmlLoader($locator),
-        );
+        ];
     }
 
     /**
-     * Adds processor.
-     * @param ProcessorInterface $processor
-     * @return $this
+     * Adds processor
      */
-    public function addProcessor(ProcessorInterface $processor)
+    public function addProcessor(ProcessorInterface $processor): self
     {
         $this->processors[] = $processor;
         return $this;
     }
 
     /**
-     * Clears processors.
-     * @return $this
+     * Clears processors
      */
-    public function clearProcessors()
+    public function clearProcessors(): self
     {
-        $this->processors = array();
+        $this->processors = [];
         return $this;
     }
 
     /**
-     * Returns processors.
-     * @return array
+     * Returns processors
+     * @return ProcessorInterface[]
      */
-    public function getProcessors()
+    public function getProcessors(): array
     {
         return $this->processors;
     }
 
     /**
-     * Returns default processors.
-     * @return array
+     * Returns default processors
+     * @return ProcessorInterface[]
      */
-    public function getDefaultProcessors()
+    public function getDefaultProcessors(): array
     {
-        return array(
+        return [
             new \Pmaxs\Config\Processor\Constant(),
             new \Pmaxs\Config\Processor\Parameter(),
-        );
+        ];
     }
 
     /**
-     * Adds vars.
-     * @param array $vars
-     * @return $this
+     * Adds vars
      */
-    public function addVars(array $vars = [])
+    public function addVars(array $vars = []): self
     {
         $this->vars = array_merge($this->vars, $vars);
         return $this;
     }
 
     /**
-     * Clears vars.
-     * @return $this
+     * Clears vars
      */
-    public function clearVars()
+    public function clearVars(): self
     {
         $this->vars = [];
         return $this;
     }
 
     /**
-     * Returns vars.
-     * @return array vars
+     * Returns vars
      */
-    public function getVars()
+    public function getVars(): array
     {
         return $this->vars;
     }

@@ -4,21 +4,18 @@ namespace Pmaxs\Config\Processor;
 
 use Pmaxs\Config\Config;
 
-/**
- * Class Constant
- */
 class Constant implements ProcessorInterface
 {
     /**
      * {@inheritdoc}
      */
-    public function process(Config $config)
+    public function process(Config $config): Config
     {
         $map = $this->getMap();
         $data = $config->getData();
 
-        \array_walk_recursive($data, function(&$v, $k) use ($map) {
-            $v = \strtr($v, $map);
+        array_walk_recursive($data, function(&$v, $k) use ($map) {
+            $v = strtr($v, $map);
         });
 
         $config->setData($data);
@@ -28,12 +25,14 @@ class Constant implements ProcessorInterface
 
     /**
      * Returns constants map for replace
-     * @return array
      */
-    private function getMap()
+    private function getMap(): array
     {
         static $map;
-        if (!isset($map)) $map = $constants = \get_defined_constants();
+
+        if (!isset($map)) {
+            $map = get_defined_constants();
+        }
 
         return $map;
     }

@@ -2,34 +2,27 @@
 
 namespace Pmaxs\Config\Loader;
 
-/**
- * Class YamlLoader
- */
 class YamlLoader extends ExplicitLoader
 {
-    /**
-     * @inheritdoc
-     */
-    const READER = '\\Zend\\Config\\Reader\\Yaml::fromFile';
+    const READER = [\Zend\Config\Reader\Yaml::class, 'fromFile'];
+    const RESOURCE_EXTENSIONS = ['yml', 'yaml'];
 
     /**
      * {@inheritdoc}
      */
-    const RESOURCE_EXTENSIONS = 'yml';
-
-    /**
-     * {@inheritdoc}
-     */
-    public function getReader()
+    public function getReader(): callable
     {
-        if (\function_exists('yaml_parse')) {
+        if (function_exists('yaml_parse')) {
             $parser = 'yaml_parse';
-        } else {
-            $parser = array('\\Symfony\\Component\\Yaml\\Yaml', 'parse');
+        } elseif (class_exists(\Symfony\Component\Yaml\Yaml::class)) {
+            $parser = [\Symfony\Component\Yaml\Yaml::class, 'parse'];
         }
 
-        $reader = \explode('::', static::READER, 2);
+        if (!isset($parser)) {
+            throw new \Exception('Yaml parser not supported');
+        }
 
+        $reader = self::READER;
         $reader[0] = new $reader[0]($parser);
 
         return $reader;

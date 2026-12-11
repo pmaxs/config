@@ -16,7 +16,7 @@ class Parameter implements ProcessorInterface
     /**
      * {@inheritdoc}
      */
-    public function process(Config $config)
+    public function process(Config $config): Config
     {
         $data = $config->getData();
         $propertyAccessor = \Symfony\Component\PropertyAccess\PropertyAccess::createPropertyAccessor();
@@ -25,7 +25,9 @@ class Parameter implements ProcessorInterface
         $this->flattenArray($data, $flatten);
 
         $parameters = array();
-        foreach ($flatten as $k => $v) $parameters[$k] = $v['value'];
+        foreach ($flatten as $k => $v) {
+            $parameters[$k] = $v['value'];
+        }
 
         $this->clear();
         $this->add($parameters);
