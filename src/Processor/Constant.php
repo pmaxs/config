@@ -14,8 +14,10 @@ class Constant implements ProcessorInterface
         $map = $this->getMap();
         $data = $config->getData();
 
-        array_walk_recursive($data, function(&$v, $k) use ($map) {
-            $v = strtr($v, $map);
+        array_walk_recursive($data, function (&$value) use ($map) {
+            if (is_string($value)) {
+                $value = strtr($value, $map);
+            }
         });
 
         $config->setData($data);

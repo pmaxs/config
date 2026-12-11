@@ -2,12 +2,14 @@
 
 namespace Pmaxs\Config;
 
+use Symfony\Component\Config\Resource\FileResource;
+
 class Config
 {
     /** @var array */
     protected $data = array();
 
-    /** @var array */
+    /** @var FileResource[] */
     protected $resources = array();
 
     /**
@@ -44,6 +46,7 @@ class Config
 
     /**
      * Returns resources
+     * @return FileResource[]
      */
     public function getResources(): array
     {
@@ -53,7 +56,7 @@ class Config
     /**
      * Adds resource
      */
-    public function addResource(string $resource): self
+    public function addResource(FileResource $resource): self
     {
         $this->resources[] = $resource;
         return $this;
